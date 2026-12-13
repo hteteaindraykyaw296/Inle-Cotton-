@@ -1,0 +1,106 @@
+{
+  "candidates": [
+    {
+      "id": "WM-01",
+      "description": "Traditional textile work.jpg",
+      "creator": "Mg Myo Minn Aung",
+      "location": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Traditional_textile_work.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "date": null,
+      "modifications": null,
+      "material": null,
+      "localFile": null,
+      "status": "Attribution supplied by project owner · independent review pending"
+    },
+    {
+      "id": "WM-02",
+      "description": "Weaving Inle 1.jpg",
+      "creator": null,
+      "location": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Weaving_Inle_1.jpg",
+      "licence": null,
+      "licenceUrl": null,
+      "date": null,
+      "modifications": null,
+      "material": null,
+      "localFile": null,
+      "status": "Source unavailable · no image published"
+    },
+    {
+      "id": "WM-03",
+      "description": "Weaving Inle 2.jpg",
+      "creator": null,
+      "location": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Weaving_Inle_2.jpg",
+      "licence": null,
+      "licenceUrl": null,
+      "date": null,
+      "modifications": null,
+      "material": null,
+      "localFile": null,
+      "status": "Source unavailable · no image published"
+    },
+    {
+      "id": "WM-04",
+      "description": "Weaving Inle 3.jpg",
+      "creator": null,
+      "location": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Weaving_Inle_3.jpg",
+      "licence": null,
+      "licenceUrl": null,
+      "date": null,
+      "modifications": null,
+      "material": null,
+      "localFile": null,
+      "status": "Source unavailable · no image published"
+    },
+    {
+      "id": "WM-05",
+      "description": "Drying yarn.jpg",
+      "creator": null,
+      "location": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Drying_yarn.jpg",
+      "licence": null,
+      "licenceUrl": null,
+      "date": null,
+      "modifications": null,
+      "material": null,
+      "localFile": null,
+      "status": "Source unavailable · no image published"
+    },
+    {
+      "id": "WM-06",
+      "description": "Hand-weaving in Myanmar.jpg",
+      "creator": null,
+      "location": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Hand-weaving_in_Myanmar.jpg",
+      "licence": null,
+      "licenceUrl": null,
+      "date": null,
+      "modifications": null,
+      "material": null,
+      "localFile": null,
+      "status": "Source unavailable · no image published"
+    },
+    {
+      "id": "WM-07",
+      "description": "Traditional Textile Drying Process.jpg",
+      "creator": null,
+      "location": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Traditional_Textile_Drying_Process.jpg",
+      "licence": null,
+      "licenceUrl": null,
+      "date": null,
+      "modifications": null,
+      "material": null,
+      "localFile": null,
+      "status": "Source unavailable · no image published"
+    }
+  ],
+  "collections": [
+    "https://commons.wikimedia.org/wiki/Category:Weaving_in_Myanmar",
+    "https://commons.wikimedia.org/wiki/Category:Weaving_at_Inle_Lake"
+  ]
+}

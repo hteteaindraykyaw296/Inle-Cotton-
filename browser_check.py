@@ -1,0 +1,112 @@
+"""Run against Vite preview with Python Playwright and Chromium."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import os
+import shutil
+from urllib.parse import urlparse
+import csv
+
+base = os.getenv('PREVIEW_URL', 'http://localhost:4173').rstrip('/')
+prefix = urlparse(base).path
+with sync_playwright() as w:
+    browser = w.chromium.launch(executable_path=shutil.which('chromium'))
+    page = browser.new_page()
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.set_default_timeout(5000)
+
+    def visit(route):
+        response = page.goto(base + route)
+        assert response.ok, response.url
+        page.wait_for_selector('h1')
+        assert 'Page unavailable' not in page.title()
+        assert page.locator('header img').evaluate('e=>e.naturalWidth') == 1312
+
+    visit('/')
+    links = set(page.locator('header a').evaluate_all('els=>els.map(e=>e.pathname)'))
+    assert len(links) == 16
+    titles = set()
+    for path in sorted(links):
+        assert path.startswith(prefix + '/'), path
+        visit(path[len(prefix):])
+        page.reload()
+        page.wait_for_selector('h1')
+        titles.add(page.title())
+        assert page.locator('nav a[aria-current]').count()==1
+        for href in page.locator('a').evaluate_all('els=>els.map(e=>e.getAttribute("href"))'):
+            if href.startswith('/') and not href.startswith((prefix+'/assets/', prefix+'/documentary/')):
+                assert href in links, href
+    assert len(titles) == 16
+    for width in [375,390,768,1440]:
+        page.set_viewport_size({'width':width,'height':850})
+        visit('/')
+        if width < 1121:
+            page.click('#menu')
+        for item in page.locator('nav summary').all():
+            item.click()
+            assert page.locator('nav details[open]').count()==1
+            for a in page.locator('nav details[open] a').all():
+                assert a.is_visible()
+        page.click('nav a[href$="/references/"]')
+        assert urlparse(page.url).path==prefix+'/references/'
+    visit('/')
+    page.locator('.pilot input').fill('10')
+    assert page.locator('#examples strong').first.inner_text() == '10'
+    for path in ['/','/process-engineering']:
+        visit(path)
+        for button in page.locator('.flow button').all():
+            button.click()
+            assert button.get_attribute('aria-pressed')=='true'
+            assert page.locator('#unit a').get_attribute('href') in links
+    print('Routes, menu groups, context links, slider and process units passed')
+    for route, field, val, count in [('water','ratio','18',2),('energy','initial','20',2),('dye','dose','5',3),('economics','cotton','1550',5)]:
+        visit('/simulation/'+route)
+        assert page.locator('.plots svg').count()==count
+        old = page.inner_text('.schematic')
+        plots = page.inner_text('#plots')
+        page.fill('[name='+field+']',val)
+        assert page.inner_text('.schematic') != old
+        assert page.inner_text('#plots') != plots
+        page.locator('.editPlot').first.click()
+        assert page.evaluate('document.activeElement.tagName')=='INPUT'
+    visit('/simulation')
+    page.fill('[name=mass]','0')
+    assert page.is_disabled('#save')
+    page.fill('[name=mass]','2')
+    assert page.is_disabled('[name=evap]')
+    page.select_option('[name=boundary]','Specified')
+    page.fill('[name=evap]','1')
+    page.fill('[name=retained]','2')
+    page.fill('[name=reuse]','10')
+    assert '24' in page.inner_text('#output')
+    for item in page.locator('aside details summary').all()[1:]:
+        item.click()
+    page.select_option('[name=source]','Custom fuel')
+    page.select_option('[name=mode]','% OWF')
+    page.fill('[name=yieldPct]','80')
+    page.click('main>details summary')
+    page.select_option('#currency','USD')
+    page.fill('#rate','2000')
+    assert 'USD/kg' in page.inner_text('#output')
+    page.click('#save')
+    for k in ['csv','report']:
+        with page.expect_download() as saved:
+            page.click('#'+k)
+        data=Path(saved.value.path()).read_text()
+        assert 'B vs A' in data and 'Saleable' in data
+        if k=='csv':
+            assert all(len(row)==4 for row in csv.reader(data.splitlines()))
+    visit('/analysis')
+    assert page.locator('.plots svg').count()==12
+    assert page.locator('#plots td').count()==36
+    old=page.inner_text('#plots')
+    page.fill('[name=ratio]','12')
+    assert old!=page.inner_text('#plots')
+    page.click('#save')
+    page.reload()
+    assert page.input_value('[name=ratio]')=='12'
+    page.select_option('#side','A')
+    assert page.input_value('[name=mass]')=='2'
+    assert not errors, errors
+    print('Model inputs, live diagrams, graphs, storage, comparison and exports passed')
+    browser.close()
