@@ -42,3 +42,22 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check published pages in Chrome
+        env:
+          PREVIEW_URL: https://hteteaindraykyaw296.github.io/Inle-Cotton-/
+        run: |
+          python -m venv "$RUNNER_TEMP/checks"
+          source "$RUNNER_TEMP/checks/bin/activate"
+          pip install playwright==1.55.0
+          export CHROME_BIN="$(command -v google-chrome)"
+          curl --fail --retry 6 --retry-all-errors --silent --show-error "$PREVIEW_URL" -o /dev/null
+          python -u browser_check.py

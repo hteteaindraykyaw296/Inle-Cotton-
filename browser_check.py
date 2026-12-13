@@ -9,14 +9,14 @@ import csv
 base = os.getenv('PREVIEW_URL', 'http://localhost:4173').rstrip('/')
 prefix = urlparse(base).path
 with sync_playwright() as w:
-    browser = w.chromium.launch(executable_path=shutil.which('chromium'))
+    browser = w.chromium.launch(executable_path=os.getenv('CHROME_BIN') or shutil.which('chromium'))
     page = browser.new_page()
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
-    page.set_default_timeout(5000)
+    page.set_default_timeout(15000)
 
     def visit(route):
-        response = page.goto(base + route)
+        response = page.goto(base + route.rstrip('/') + '/')
         assert response.ok, response.url
         page.wait_for_selector('h1')
         assert 'Page unavailable' not in page.title()
@@ -40,6 +40,9 @@ with sync_playwright() as w:
     for width in [375,390,768,1440]:
         page.set_viewport_size({'width':width,'height':850})
         visit('/')
+        page.evaluate('document.fonts.ready')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+        assert page.evaluate('Array.from(document.images).every(i => i.naturalWidth > 0)')
         if width < 1121:
             page.click('#menu')
         for item in page.locator('nav summary').all():
