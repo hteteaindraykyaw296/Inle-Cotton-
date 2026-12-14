@@ -96,3 +96,28 @@ test("matched dose sweeps separate concentration from OWF", () => {
   near(run({ ratio: 30 })[2]["Batch dye · g"], 60);
   near(run({ ratio: 30, mode: "% OWF", dose: 3 })[2]["Batch dye · g"], 30);
 });
+
+import { example, cost, saving, reduction, metrics } from "./src/study.js";
+test("Published budgets and recipe invariants", () => {
+  const { A, B, C } = example();
+  near(cost(A), 3382.25);
+  near(metrics(A)["Unit cost · MMK/kg"], 3382.25 / 0.95);
+  near(calculate(A)[3]["Saleable · kg"], 0.95);
+  for (const p of [B, C]) {
+    near(metrics(p)["Bath · L"], 10);
+    near(metrics(p)["Bath heating input · kWh"], 1255.8 / 2520);
+  }
+  near(cost(B), 3304 + 5 / 6);
+  near(cost(C), 3354 + 5 / 6);
+  near(saving(A, B), 77 + 5 / 12);
+  near(saving(A, C), 27 + 5 / 12);
+  near(reduction(A, C), (100 * (27 + 5 / 12)) / 3382.25);
+  near(metrics(B)["Batch dye · g"], 20);
+  near(metrics(C)["Batch dye · g"], 30);
+  near(metrics(C)["Concentration · g/L"], 3);
+});
+test("Malformed numbers and impossible water balances", () => {
+  for (const ratio of [0, -1, "", NaN, Infinity, null])
+    assert.throws(() => run({ ratio }));
+  assert.throws(() => run({ boundary: "Specified", retained: 12, reuse: 50 }));
+});

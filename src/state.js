@@ -1,14 +1,26 @@
-import { defaults, validate } from "./inputs";
+import { validate } from "./inputs.js";
+import { example } from "./study.js";
+const key = "cotton2";
 export function load() {
   try {
-    const pair = JSON.parse(localStorage.getItem("cotton1"));
-    for (const key of ["A", "B"]) pair[key].boundary ??= "Unknown";
-    validate(pair.A);
-    validate(pair.B);
-    return pair;
+    const data = localStorage.getItem(key) ?? localStorage.getItem("cotton1");
+    if (!data) return example();
+    const { A, B, C = example().C } = JSON.parse(data);
+    for (const p of [A, B, C]) {
+      p.boundary ??= "Unknown";
+      validate(p);
+    }
+    return { A, B, C };
   } catch {
-    return { A: { ...defaults }, B: { ...defaults, ratio: 10 } };
+    return example();
   }
 }
-export const save = (pair) =>
-  localStorage.setItem("cotton1", JSON.stringify(pair));
+export function save(pair, explicit = false) {
+  Object.values(pair).forEach(validate);
+  const old = localStorage.getItem(key);
+  if (old && !explicit) {
+    const data = JSON.parse(old);
+    for (const k of ["A", "B", "C"]) validate(data[k]);
+  }
+  localStorage.setItem(key, JSON.stringify(pair));
+}

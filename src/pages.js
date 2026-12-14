@@ -8,8 +8,8 @@ export const grid = (list) =>
     .join("") +
   "</div>";
 export const table = (headers, rows) =>
-  `<div class="scroll"><table><thead><tr>${headers.map((x) => "<th>" + x + "</th>").join("")}</tr></thead><tbody>${rows.map((row) => "<tr>" + row.map((x) => "<td>" + x + "</td>").join("") + "</tr>").join("")}</tbody></table></div>`;
-const videos = ["knhXQdmseXs", "8qSS44OZ2-U", "--toxFDWLsM"];
+  `<div class="scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr>${headers.map((x) => "<th>" + x + "</th>").join("")}</tr></thead><tbody>${rows.map((row) => "<tr>" + row.map((x) => "<td>" + x + "</td>").join("") + "</tr>").join("")}</tbody></table></div>`;
+export const videos = ["knhXQdmseXs", "8qSS44OZ2-U", "--toxFDWLsM"];
 const experiments = [
   [
     "Does a lower ratio reduce metered freshwater?",
@@ -114,7 +114,7 @@ ${grid([
   ],
   [
     "Bath conditions",
-    "Heat transfer raises bath temperature and can accelerate transport and reactions, including unwanted hydrolysis. pH changes ionization and reactivity. Dye concentration affects driving force, while salt can screen electrostatic repulsion. Equilibrium uptake need not increase with temperature.",
+    "Heat transfer raises bath temperature and can accelerate transport and reactions, including unwanted hydrolysis. pH changes ionisation and reactivity. Dye concentration affects driving force, while salt can screen electrostatic repulsion. Equilibrium uptake need not increase with temperature.",
   ],
   [
     "Future investigation",
@@ -122,7 +122,7 @@ ${grid([
   ],
 ])}`,
   validation: `<p>Mathematical verification checks arithmetic against analytical examples. Physical validation compares predictions with independent measurements. All studies below are proposed.</p>${table(["Question", "Hypothesis", "Vary", "Measure", "Hold fixed"], experiments)}
-<h2>Experimental design</h2><p>Use a documented baseline recipe for each comparison and untreated controls for fabric properties. Randomize at least three independent batches per level as a pilot, then estimate sample size from variance. Keep cotton lot, dye class, water chemistry, pH and all other non-test settings fixed.</p>
+<h2>Experimental design</h2><p>Use a documented baseline recipe for each comparison and untreated controls for fabric properties. Randomise at least three independent batches per level as a pilot, then estimate sample size from variance. Keep cotton lot, dye class, water chemistry, pH and all other non-test settings fixed.</p>
 <p>Calibrate meters against standards. Record resolution, calibration uncertainty and replicate spread. Propagate measurement uncertainties through balances. Fit efficiency and heat losses on calibration runs, freeze parameters and assess bias and RMSE on held-out batches against predefined tolerances. Bath depletion alone cannot establish fixation.</p>
 <h2>Blank run sheet</h2>${table(["Study / batch", "Reference", "Level & unit", "Replicate", "Response & unit", "Uncertainty", "Residual"], Array(3).fill(Array(7).fill("&nbsp;")))}`,
   roadmap:
@@ -142,7 +142,7 @@ ${grid([
       ],
       [
         "04 · Pilot development",
-        "Use process control to maintain repeatable conditions. Experimental optimization must constrain quality before chemical process and plant design. Size industrial waste treatment from measured flow and pollutant loads.",
+        "Use process control to maintain repeatable conditions. Experimental optimisation must constrain quality before chemical process and plant design. Size industrial waste treatment from measured flow and pollutant loads.",
       ],
       [
         "05 · Implementation",
@@ -154,30 +154,12 @@ ${grid([
       ],
     ]),
   impact:
-    "<h2>Sustainable development goals</h2>" +
-    grid([
-      [
-        "SDG 9 · Industry, Innovation and Infrastructure",
-        "Investigate affordable monitoring and process design for rural textile enterprises.",
-      ],
-      [
-        "SDG 12 · Responsible Consumption and Production",
-        "Compare chemical charges and energy per kilogram before testing candidate recipes.",
-      ],
-      [
-        "SDG 6 · Clean Water and Sanitation",
-        "Measure withdrawals separately from discharge. Water volume alone cannot establish effluent safety.",
-      ],
-      [
-        "Long-term objectives",
-        "SDG 8 · Decent Work and Economic Growth, SDG 5 · Gender Equality and SDG 1 · No Poverty guide future consultation on artisan livelihoods, women’s economic participation and affordable production. Vocational exchanges could support local teaching and cultural heritage preservation. These social outcomes require independent evidence.",
-      ],
-    ]),
+    "<h2>United Nations Sustainable Development Goals</h2><p>Proposed indicators only. No achievement has been measured.</p>",
   references:
     "<p>" +
     status +
     "</p><h2>Model equations and assumptions</h2>" +
     grid(docs.map(([, b], i) => [groups[i][0], equations[i] + b])) +
     sources +
-    `<h2>Photograph source review</h2><p>The owner identifies <a href="https://commons.wikimedia.org/wiki/File:Traditional_textile_work.jpg">Traditional textile work</a> as a photograph by Mg Myo Minn Aung under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Independent verification of the file and fibre type is pending. No licence is inferred for other works.</p><a href="${import.meta.env.BASE_URL}documentary/manifest.json" download="manifest.json">Download the candidate source register (JSON)</a>`,
+    `<h2>Image credits and photograph source review</h2><p>The owner identifies <a href="https://commons.wikimedia.org/wiki/File:Traditional_textile_work.jpg">Traditional textile work</a> as a photograph by Mg Myo Minn Aung under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Independent verification of the file and fibre type is pending. No licence is inferred for other works.</p><a href="${import.meta.env.BASE_URL}documentary/manifest.json" download="manifest.json">Download the candidate source register (JSON)</a>`,
 };

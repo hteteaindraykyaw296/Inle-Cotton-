@@ -20,11 +20,11 @@ with sync_playwright() as w:
         assert response.ok, response.url
         page.wait_for_selector('h1')
         assert 'Page unavailable' not in page.title()
-        assert page.locator('header img').evaluate('e=>e.naturalWidth') == 1312
+        assert page.locator('header img').evaluate('e=>e.naturalWidth') == 480
 
     visit('/')
     links = set(page.locator('header a').evaluate_all('els=>els.map(e=>e.pathname)'))
-    assert len(links) == 16
+    assert len(links) == 22
     titles = set()
     for path in sorted(links):
         assert path.startswith(prefix + '/'), path
@@ -32,12 +32,12 @@ with sync_playwright() as w:
         page.reload()
         page.wait_for_selector('h1')
         titles.add(page.title())
-        assert page.locator('nav a[aria-current]').count()==1
+        assert page.locator('header a[aria-current]').count()==1
         for href in page.locator('a').evaluate_all('els=>els.map(e=>e.getAttribute("href"))'):
-            if href.startswith('/') and not href.startswith((prefix+'/assets/', prefix+'/documentary/')):
-                assert href in links, href
-    assert len(titles) == 16
-    for width in [375,390,768,1440]:
+            if href.startswith('/') and not href.startswith((prefix+'/assets/', prefix+'/documentary/', prefix+'/Cotton-Nexus-Research-Brief.pdf')):
+                assert urlparse(href).path in links, href
+    assert len(titles) == 22
+    for width in [320,375,390,768,1024,1366,1440,1920]:
         page.set_viewport_size({'width':width,'height':850})
         visit('/')
         page.evaluate('document.fonts.ready')
@@ -110,6 +110,55 @@ with sync_playwright() as w:
     assert page.input_value('[name=ratio]')=='12'
     page.select_option('#side','A')
     assert page.input_value('[name=mass]')=='2'
+    visit('/simulation')
+    page.click('#reset')
+    assert page.input_value('[name=mass]')=='1'
+    page.select_option('#side','C')
+    assert page.input_value('[name=mode]')=='% OWF'
+    page.fill('[name=ratio]','11')
+    page.reload()
+    page.select_option('#side','C')
+    assert page.input_value('[name=ratio]')=='11'
+    page.select_option('#destination','B')
+    page.click('#duplicate')
+    assert page.input_value('#side')=='B'
+    assert page.input_value('[name=ratio]')=='11'
+    page.click('#undo')
+    assert page.input_value('[name=ratio]')=='10'
+    page.fill('[name=ratio]','')
+    assert page.is_disabled('#csv')
+    page.click('#undo')
+    assert page.input_value('[name=ratio]')=='10'
+    before=page.evaluate('localStorage.cotton2')
+    visit('/simulation/guided')
+    page.locator('[data-step="1"]').first.press('Enter')
+    page.fill('#experiment input','10')
+    assert '33.3%' in page.inner_text('#experiment')
+    for step in range(2,5):
+        page.get_by_role('button',name='Next').click()
+    assert 'industrial adoption' in page.inner_text('main')
+    page.get_by_role('button',name='Restart').click()
+    assert page.evaluate('localStorage.cotton2')==before
+    visit('/trade-offs')
+    page.select_option('#experiment select','3% OWF')
+    assert 'C · Fixed OWF' in page.inner_text('#experiment')
+    page.select_option('#temperature select','85')
+    assert '1.4950 kWh' in page.inner_text('.marked')
+    visit('/evidence')
+    page.fill('#query','liquor ratio')
+    assert page.locator('#records tbody tr').count()==1
+    with page.expect_download() as saved:
+        page.click('#exportRegister')
+    assert len(list(csv.reader(Path(saved.value.path()).read_text().splitlines())))==2
+    visit('/references')
+    assert page.locator('[data-film]').count()==3
+    assert page.locator('a[href*="commons.wikimedia.org"]').count()
+    with page.expect_download() as saved:
+        page.locator('main a[download][href$=".pdf"]').first.click()
+    assert Path(saved.value.path()).read_bytes().startswith(b'%PDF-')
+    visit('/overview')
+    assert page.locator('main img').first.evaluate('img=>img.naturalWidth>0')
+    print('Independent C, duplication, undo, reset, autosave, guided isolation, trade-offs, evidence and PDF passed')
     assert not errors, errors
     print('Model inputs, live diagrams, graphs, storage, comparison and exports passed')
     browser.close()

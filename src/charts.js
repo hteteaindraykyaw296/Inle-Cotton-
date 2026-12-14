@@ -114,7 +114,7 @@ export function charts(p, focus = null) {
         ),
       );
       let max = Math.max(...vs) || 1;
-      return `<article class="panel"><h3>${key}${basis ? " · fixed " + basis : ""}</h3><small>vs ${k === "dose" ? "Dye · g/L" : fields[k][0]}</small><svg role="img" aria-label="${key} by ${fields[k][0]} ${basis || ""}. ${xs.map((v, j) => fmt(v) + " gives " + fmt(vs[j])).join(". ")}" viewBox="0 0 360 170">${xs
+      return `<article class="panel"><h3>${key.replace(/^Input/, "Bath heating input")}${basis ? " · fixed " + basis : ""}</h3><small>vs ${k === "dose" ? "Dye · g/L" : fields[k][0]}</small><svg role="img" aria-label="${key} by ${fields[k][0]} ${basis || ""}. ${xs.map((v, j) => fmt(v) + " gives " + fmt(vs[j])).join(". ")}" viewBox="0 0 360 170">${xs
         .map((x, j) => {
           let X = 34 + j * 58,
             Y = 134 - (vs[j] / max) * 106;
@@ -135,5 +135,5 @@ export function charts(p, focus = null) {
     ratios.map((ratio) => get({ target, ratio }, 1, "Input · kWh")),
   );
   let max = Math.max(...matrix.flat()) || 1;
-  return `<h2>Sensitivity analysis</h2><p>One input varies per plot. Blank points violate input constraints. Edit the selected scenario to recalculate.</p><div class="two plots">${plots}</div><h2>Input energy · kWh</h2><p>Rows vary target °C, columns vary L/kg. Heating the full bath couples temperature rise to volume. A fixed heated volume removes this dependence.</p><div class="scroll"><table><tr><th>°C ↓</th>${ratios.map((x) => "<th>" + fmt(x) + "</th>").join("")}</tr>${matrix.map((row, i) => "<tr><th>" + fmt(temps[i]) + "</th>" + row.map((x) => `<td style="background:rgba(255,199,44,${(x / max) * 0.55})">${fmt(x)}</td>`).join("") + "</tr>").join("")}</table></div>`;
+  return `<h2>Sensitivity analysis</h2><p>One input varies per plot. Blank points violate input constraints. Edit the selected scenario to recalculate.</p><div class="two plots">${plots}</div><h2>Bath heating input · kWh</h2><p>Rows vary target °C, columns vary L/kg. Heating the full bath couples temperature rise to volume. A fixed heated volume removes this dependence.</p><div class="scroll" tabindex="0" role="region" aria-label="Heating matrix"><table><tr><th>°C ↓</th>${ratios.map((x) => "<th>" + fmt(x) + "</th>").join("")}</tr>${matrix.map((row, i) => "<tr><th>" + fmt(temps[i]) + "</th>" + row.map((x) => `<td style="background:rgba(255,199,44,${(x / max) * 0.55})">${fmt(x)}</td>`).join("") + "</tr>").join("")}</table></div>`;
 }

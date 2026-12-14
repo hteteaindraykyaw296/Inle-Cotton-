@@ -5,7 +5,13 @@ export const names = {
   "case-study": "Myanmar Textile Industry and Inle Case Study",
   "material-science": "Material Chemistry",
   "process-engineering": "Interactive Process Engineering",
-  simulation: "Computational Laboratory",
+  overview: "60-Second Overview",
+  "simulation/guided": "Guided Demonstration",
+  simulation: "Advanced Laboratory",
+  "trade-offs": "Engineering Trade-Offs",
+  findings: "Research Findings",
+  evidence: "Parameter and Evidence Register",
+  about: "About the Researcher",
   ...Object.fromEntries(paths.map((v, i) => [v, subjects[i][0]])),
   analysis: "Scenario Comparison and Sensitivity Analysis",
   economics: "Engineering Management",
@@ -20,4 +26,7 @@ export const aliases = {
   chemicals: paths[2],
   cost: paths[3],
 };
-export const routes = [...Object.keys(names).filter(Boolean), ...Object.keys(aliases)];
+export const routes = [
+  ...Object.keys(names).filter(Boolean),
+  ...Object.keys(aliases),
+];

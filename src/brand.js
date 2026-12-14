@@ -1,9 +1,10 @@
 import source from "./brand/cotton-nexus.png";
+import small from "./brand/emblem.webp";
 
 export function displayBrand() {
   const logo = new Image(1312, 1199);
   logo.alt = "";
-  logo.src = source;
+  logo.src = small;
   document.querySelector(".site-name").prepend(logo);
 
   const fullSize = document.createElement("a");

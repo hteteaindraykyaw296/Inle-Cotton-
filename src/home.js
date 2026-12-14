@@ -1,3 +1,4 @@
+import { opening } from "./research";
 import { inlineMath } from "./equations";
 import { paths, subjects, symbol, weave, timeline } from "./diagrams";
 import { calculate } from "./model";
@@ -13,7 +14,7 @@ export const roadmap = timeline(
   [
     "Computation",
     "Validation",
-    "Optimization",
+    "Optimisation",
     "Plant design",
     "Pilot trials",
     "Industrial application",
@@ -23,13 +24,9 @@ export const roadmap = timeline(
 export function home(root) {
   const section = (number, title, html, id = "") =>
     `<section class="chapter" ${id ? 'id="' + id + '"' : ""}><h2><small>${number}</small>${title}</h2>${html}</section>`;
-  root.innerHTML = `<section class="cover wrap">
-<div class="identity"><b>COTTON NEXUS</b><i>Engineering Beyond Craftsmanship</i></div>
-<h1>Traditional Materials.<br><em>Modern Engineering Questions.</em></h1>${weave()}
-<div class="lead"><p>Cotton Nexus is an independent computational engineering initiative investigating the material chemistry, resource consumption, thermal energy requirements and production economics of traditional cotton manufacturing in Myanmar.</p>
-<div class="actions"><a class="btn" href="${import.meta.env.BASE_URL}simulation/">Launch Computational Laboratory →</a><a href="#why">Discover Why Cotton Nexus Exists ↓</a></div>
-<div class="status">Computational Prototype V1.0 — Experimental Validation Pending</div></div></section>
-<div class="wrap">
+  root.innerHTML =
+    opening +
+    `<div class="wrap">
 ${section("02", "Why Cotton Nexus exists", `<div class="editorial"><div>${motivation}<a href="${import.meta.env.BASE_URL}motivation/">Read the founder’s motivation →</a></div><div>${timeline(["Material knowledge", "Process questions", "Testable models"], "Research approach")}${aim}<a href="${import.meta.env.BASE_URL}case-study/">Inle case study →</a></div></div>`, "why")}
 ${section("03", "Industrial problems", `<p>Proposed research questions · Local workshop practices remain unverified.</p>${subjects.map(([name, q, principle, need, , formula], i) => `<article class="problem"><div>${symbol(i)}${inlineMath(formula)}</div><div><h3>${q}</h3>${principle}<br><a href="${import.meta.env.BASE_URL}${paths[i]}/">${name} →</a></div><div><small>Validation data</small><br>${need}</div></article>`).join("")}`)}
 ${section("04", "Mission, vision and objectives", `<div class="editorial"><div class="purpose"><h3>Mission</h3>To investigate scientifically grounded, resource-efficient and economically feasible cotton processing strategies through chemical engineering, computational modelling and systematic process analysis.<h3>Vision</h3>To establish an accessible engineering framework connecting traditional textile manufacturing with modern chemical process design, experimental research and industrial development.</div><ol>${["Quantify treatment-bath water requirements.", "Model thermal energy and fuel consumption.", "Investigate dye dosage under different operating conditions.", "Evaluate resource expenditure and production costs.", "Compare alternative operating scenarios.", "Identify future experimental requirements."].map((v) => "<li>" + v + "</li>").join("")}</ol></div>`)}
@@ -38,7 +35,7 @@ ${section("06", "Computational laboratory", `<div class="pilot"><label>Illustrat
 ${section("07", "Engineering analysis", `<div id="trade"></div><p>At fixed concentration, reducing the liquor ratio lowers dye use. At fixed % OWF the charge stays constant. A cheaper recipe remains a candidate until tests establish equivalent wetting, colour and strength.</p><a href="${import.meta.env.BASE_URL}analysis/">Compare saved scenarios and explore sensitivity →</a>`)}
 ${section("08", "Research methodology and limitations", timeline(["Industrial observation", "Scientific question", "Process model", "Mathematical calculation", "Sensitivity analysis", "Economic evaluation", "Experimental validation"], "Investigation sequence") + `<p>Literature-Supported · Physical principles inform the conceptual model. Mathematical checks, sensitivity sweeps and illustrative economics are available. Local observations, calibration and independent textile trials remain outstanding.</p><a href="${import.meta.env.BASE_URL}validation/">Explore proposed experiments →</a>`)}
 ${section("09", "Future development", roadmap + `<p>Only computation is underway. Chemical engineering education can connect transport mechanisms with equipment design and economics. This is why Thammasat’s Chemical Engineering and Management programme is of interest to the founder. Cotton Nexus is independent.</p><a href="${import.meta.env.BASE_URL}roadmap/">View the research roadmap →</a>`)}
-${section("10", "SDGs and socioeconomic impact", `<p>SDGs 9 and 12 guide innovation and responsible production. SDG 6 frames water management. SDGs 1, 5 and 8 inform longer-term ambitions for artisan livelihoods, women’s economic participation and the preservation of traditional knowledge. These outcomes have yet to be evaluated.</p><a href="${import.meta.env.BASE_URL}impact/">Explore impact questions →</a>`)}</div>`;
+${section("10", "SDGs and socioeconomic impact", `<p>Sustainable Development Goals 9 and 12 guide process innovation and responsible production. Local impact remains unmeasured.</p><a href="${import.meta.env.BASE_URL}impact/">Explore impact questions →</a>`)}</div>`;
   processView(root.querySelector("#process"), true);
   const slider = root.querySelector("input[type=range]");
   const sample = (ratio) => calculate({ ...defaults, ratio });
@@ -50,7 +47,7 @@ ${section("10", "SDGs and socioeconomic impact", `<p>SDGs 9 and 12 guide innovat
     root.querySelector("#examples").innerHTML = subjects
       .map(([title, , , , key], i) => {
         const values = [5, 10, 15, 20, 25, 30].map((v) => sample(v)[i][key]);
-        return `<a href="${import.meta.env.BASE_URL}${paths[i]}/"><small>0${i + 1} / ${title} →</small><strong>${fmt(r[i][key])}</strong>${key}<div class="spark" style="--marker:${(x - 5) * 4}%" role="img" aria-label="${values.map((v, j) => 5 + j * 5 + " L/kg gives " + fmt(v)).join(". ")}">${values.map((v, j) => `<i style="height:${(100 * v) / Math.max(...values)}%" title="${5 + j * 5} L/kg · ${fmt(v)}"></i>`).join("")}</div><small>5 → 30 L/kg · steps of 5</small></a>`;
+        return `<a href="${import.meta.env.BASE_URL}${paths[i]}/"><small>0${i + 1} / ${title} →</small><strong>${fmt(r[i][key])}</strong>${key.replace(/^Input/, "Bath heating input")}<div class="spark" style="--marker:${(x - 5) * 4}%" role="img" aria-label="${values.map((v, j) => 5 + j * 5 + " L/kg gives " + fmt(v)).join(". ")}">${values.map((v, j) => `<i style="height:${(100 * v) / Math.max(...values)}%" title="${5 + j * 5} L/kg · ${fmt(v)}"></i>`).join("")}</div><small>5 → 30 L/kg · steps of 5</small></a>`;
       })
       .join("");
     root.querySelector("#trade").innerHTML =
@@ -58,7 +55,7 @@ ${section("10", "SDGs and socioeconomic impact", `<p>SDGs 9 and 12 guide innovat
       subjects
         .map(
           ([, , , , key], i) =>
-            `<div class="compareLine"><span>${key}</span><span>${fmt(base[i][key])} → ${fmt(r[i][key])}</span><b>${fmt(100 * (r[i][key] / base[i][key] - 1))}%</b></div>`,
+            `<div class="compareLine"><span>${key.replace(/^Input/, "Bath heating input")}</span><span>${fmt(base[i][key])} → ${fmt(r[i][key])}</span><b>${fmt(100 * (r[i][key] / base[i][key] - 1))}%</b></div>`,
         )
         .join("");
   };

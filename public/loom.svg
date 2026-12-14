@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500">
+<defs>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" fill="none" stroke="#ded8ca"/></pattern>
+<pattern id="warp" width="8" height="8" patternUnits="userSpaceOnUse"><path stroke="#7a3427" stroke-width="2" d="M2 0V8"/><path stroke="#c99455" d="M5 0V8"/></pattern>
+<pattern id="cloth" width="88" height="88" patternUnits="userSpaceOnUse">
+<path fill="#861b32" d="M0 0H88V88H0z"/><g fill="none" stroke="#edbf73"><path d="M44 4L84 44 44 84 4 44Z" stroke-width="2"/><path d="M44 12L76 44 44 76 12 44Z" stroke-dasharray="3 3" stroke-width="4"/><path d="M44 22L66 44 44 66 22 44Z" stroke-width="5"/></g>
+<path fill="#fbe7bd" d="M44 30L50 39 58 44 50 49 44 58 38 49 30 44 38 39Z M0 0H26L0 26ZM88 0H62L88 26ZM0 88H26L0 62ZM88 88H62L88 62Z"/></pattern>
+<pattern id="weft" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 2H4" stroke="#32111b" opacity=".4"/></pattern>
+<pattern id="spool" width="5" height="5" patternUnits="userSpaceOnUse"><path fill="#861b32" d="M0 0H5V5H0z"/><path d="M1 0V5" stroke="#e18073"/></pattern>
+</defs>
+<rect width="600" height="500" fill="#efeadd"/><rect width="600" height="500" fill="url(#grid)"/>
+<g transform="translate(122 -90) rotate(13 170 300)">
+<rect width="350" height="700" fill="url(#warp)"/>
+<rect y="340" width="352" height="360" fill="url(#cloth)"/>
+<path d="M0 349H352M0 374H352M0 510H352M0 535H352" stroke="#641426" stroke-width="22"/>
+<path d="M0 350H352M0 375H352M0 510H352M0 535H352" stroke="#eebe6e" stroke-width="5"/>
+<path d="M0 362H352M0 522H352" stroke="#246a68" stroke-width="14"/>
+<rect y="340" width="352" height="360" fill="url(#weft)"/>
+<path d="M6 340V700M346 340V700" stroke="#641426" stroke-width="12"/>
+<path d="M9 340V700M343 340V700" stroke="#edbf73" stroke-width="2"/>
+</g>
+<g transform="translate(36 206) rotate(-9 264 0)">
+<path d="M0 0Q44 -52 130 -52H398Q484 -52 528 0Q484 52 398 52H130Q44 52 0 0Z" stroke="#633421" stroke-width="4" fill="#cb8e52"/>
+<path d="M12 0Q63 -43 130 -43H398Q470 -43 516 0Q470 43 398 43H130Q60 43 12 0Z" stroke="#75472f" stroke-width="2" fill="#e7b16f"/>
+<rect x="102" y="-34" width="324" height="68" rx="33" fill="#51281d"/>
+<path d="M107 0H422" stroke="#edcca1" stroke-width="10"/>
+<rect x="150" y="-27" width="223" height="54" rx="16" fill="url(#spool)"/>
+<path d="M145 -29V29M379 -29V29" stroke="#e1a348" stroke-width="10"/>
+<circle cx="64" r="7" fill="#663326"/><circle cx="464" r="7" fill="#663326"/>
+<path d="M270 0Q342 31 464 0C578 -21 500 148 394 143" fill="none" stroke="#861b32" stroke-width="3"/>
+</g>
+<g font-family="monospace" font-size="14" letter-spacing="2" fill="#244c49">
+<text x="22" y="53">01 WARP</text><text x="466" y="421">02 WEFT</text>
+<path d="M22 65H126L190 102M550 396H490L406 342" stroke="#246a68" stroke-width="2" fill="none"/><circle cx="190" cy="102" r="5"/><circle cx="406" cy="342" r="5"/>
+</g></svg>

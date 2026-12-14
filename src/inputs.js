@@ -6,7 +6,11 @@ export const groups = [
       ratio: ["Liquor ratio · L/kg", 15, 0.001],
       baths: ["Treatment baths", 1, 1, 100],
       rinse: ["Rinse · L", 0],
-      boundary: ["Confirm losses & return", "Unknown", ["Unknown", "Specified"]],
+      boundary: [
+        "Confirm losses & return",
+        "Unknown",
+        ["Unknown", "Specified"],
+      ],
       retained: ["Retained · L", 0],
       evap: ["Evaporated · L", 0],
       reuse: ["Treated return · % of gross", 0, 0, 100],
@@ -75,22 +79,22 @@ export function validate(p) {
       if (!min.includes(x)) throw Error("Choose " + name);
       continue;
     }
-    if (
-      !Number.isFinite(x) ||
-      x < min ||
-      x > max ||
-      (["baths", "annual"].includes(k) && !Number.isInteger(x))
-    )
+    const label = name.split(" · ")[0];
+    if (!Number.isFinite(x)) throw Error(label + " needs a numeric value.");
+    if (x < 0 || (min > 0 && x === 0))
       throw Error(
-        name +
-          " must be " +
-          (["baths", "annual"].includes(k) ? "a whole number " : "") +
-          "between " +
-          min +
-          " and " +
-          max +
-          ".",
+        label +
+          (min > 0 ? " must be greater than zero." : " cannot be negative."),
       );
+    if (x < min || x > max)
+      throw Error(
+        label +
+          (max === 100
+            ? " must fall within the model range of " + min + " to 100."
+            : " is outside the calculator’s numerical range."),
+      );
+    if (["baths", "annual"].includes(k) && !Number.isInteger(x))
+      throw Error(label + " must be a whole number.");
   }
   if (p.target < p.initial)
     throw Error(

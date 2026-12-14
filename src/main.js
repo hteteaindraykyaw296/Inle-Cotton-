@@ -9,21 +9,26 @@ import { lab } from "./lab";
 import { paths, chemistry } from "./diagrams";
 import { home, story, modulesMenu, roadmap } from "./home";
 import { names, aliases } from "./routes";
+import { research, films, goals } from "./research";
+import { brief, start } from "./figures";
+import "./portfolio.css";
 const groups = {
-  "Industrial Research": [
+  Research: [
     "motivation",
     "case-study",
     "material-science",
     "process-engineering",
+    "trade-offs",
   ],
-  "Computational Laboratory": ["simulation", ...paths],
-  "Engineering Analysis": ["analysis", "economics", "validation"],
-  "Future Development": ["roadmap", "impact"],
-  Documentation: ["references"],
+  Findings: ["findings", "analysis", "economics", "validation", "impact"],
+  Laboratory: [...paths],
+  Documentation: ["evidence", "references", "roadmap"],
 };
 const pathname = document.documentElement.hasAttribute("data-preview")
   ? new URLSearchParams(location.search).get("page") || ""
-  : location.pathname.slice(import.meta.env.BASE_URL.length).replace(/index\.html$/, "");
+  : location.pathname
+      .slice(import.meta.env.BASE_URL.length)
+      .replace(/index\.html$/, "");
 const requested = pathname.replace(/^\/+|\/+$/g, "");
 const route = Object.hasOwn(aliases, requested)
   ? aliases[requested]
@@ -34,7 +39,7 @@ const link = (path, label = names[path]) =>
   `<a href="${import.meta.env.BASE_URL}${path ? path + "/" : ""}" ${route === path ? 'aria-current="page"' : ""}>${label}</a>`;
 const short = {
   motivation: "Why Cotton Nexus?",
-  simulation: "Overview",
+
   analysis: "Scenario comparison",
   "case-study": "Industrial case study",
   "process-engineering": "Process engineering",
@@ -44,7 +49,7 @@ const short = {
 const current = Object.keys(groups).find((k) => groups[k].includes(route));
 document.title = title + " · Cotton Nexus";
 document.querySelector("header").innerHTML =
-  `<div class="wrap top"><a class="site-name" href="${import.meta.env.BASE_URL}">COTTON NEXUS</a><button id="menu" aria-label="Navigation" aria-controls="primary" aria-expanded="false"><i data-lucide="menu"></i></button><nav id="primary" aria-label="Main">${link("")}${Object.entries(
+  `<div class="wrap top"><a class="site-name" href="${import.meta.env.BASE_URL}">COTTON NEXUS</a><button id="menu" aria-label="Navigation" aria-controls="primary" aria-expanded="false"><i data-lucide="menu"></i></button><nav id="primary" aria-label="Main">${link("overview", "60-Second Overview")}${Object.entries(
     groups,
   )
     .map(
@@ -53,8 +58,14 @@ document.querySelector("header").innerHTML =
     )
     .join(
       "",
-    )}</nav>${link("simulation", '<i data-lucide="flask-conical"></i> Lab')}</div>`;
+    )}${link("about", "About")}${link("simulation/guided", "Start Demo")}</nav>${link("simulation", '<i data-lucide="flask-conical"></i> Open Lab')}</div>`;
 displayBrand();
+document
+  .querySelector("footer")
+  .insertAdjacentHTML("beforeend", "<br>" + brief);
+
+if (!route)
+  document.querySelector(".site-name").setAttribute("aria-current", "page");
 const nav = document.querySelector("nav"),
   toggle = document.querySelector("#menu");
 toggle.onclick = () =>
@@ -86,15 +97,27 @@ else {
   root.className = "wrap inner";
   const idx = order.indexOf(route),
     model = paths.indexOf(route);
-  root.innerHTML = `<div class="crumb" aria-label="Breadcrumb">${link("")} / ${model >= 0 ? link("simulation") : current || "Research"} / ${route === "simulation" ? "Overview" : title}</div><h1>${title}</h1>`;
-  if (route === "process-engineering") processView(root);
+  root.innerHTML = `<div class="crumb" aria-label="Breadcrumb">${link("")} / ${model >= 0 ? link("simulation") : current || "Research"} / ${title}</div><h1>${title}</h1>`;
+  if (
+    [
+      "overview",
+      "about",
+      "simulation/guided",
+      "trade-offs",
+      "findings",
+      "evidence",
+    ].includes(route)
+  )
+    research(root, route);
+  else if (route === "process-engineering") processView(root);
   else if (
     model >= 0 ||
     ["simulation", "analysis", "economics"].includes(route)
   ) {
     if (route === "simulation")
       root.innerHTML +=
-        "<p>Select a research module or edit the integrated batch below. Save both scenarios to carry inputs between pages.</p>" +
+        start +
+        "<p>Edit the batch below or choose a module. Valid edits save locally.</p>" +
         modulesMenu();
     lab(
       root,
@@ -109,6 +132,8 @@ else {
         : (route === "roadmap" ? roadmap : "") +
           (pages[route] || link("")) +
           (route === "material-science" ? chemistry : "");
+  if (route === "references") films(root);
+  if (route === "impact") root.insertAdjacentHTML("beforeend", goals);
   const related =
     {
       motivation: "case-study",
@@ -128,4 +153,8 @@ else {
     `<div class="trail">${link(order[idx - 1] || "", "← Previous · " + names[order[idx - 1] || ""])}${link(related, "Related · " + names[related])}${link(order[idx + 1] || "", "Next · " + names[order[idx + 1] || ""] + " →")}</div>`,
   );
 }
+if (location.hash)
+  requestAnimationFrame(() =>
+    document.getElementById(location.hash.slice(1))?.scrollIntoView(),
+  );
 createIcons({ icons: { ChevronDown, Menu, FlaskConical } });
