@@ -1,4 +1,4 @@
-import { calculate } from "./model.js";
+import { calculate, change } from "./model.js";
 import { fields } from "./inputs.js";
 export const fmt = (x) =>
   x == null
@@ -16,6 +16,18 @@ export function bars(data) {
     .join("");
 }
 const specs = [
+  [
+    "ratio",
+    0,
+    "Bath · L",
+    "At fixed cotton mass, doubling the liquor ratio doubles the volume of one bath.",
+  ],
+  [
+    "mass",
+    0,
+    "Bath · L",
+    "At fixed liquor ratio, each kilogram adds R litres to a single bath.",
+  ],
   [
     "ratio",
     0,
@@ -73,6 +85,37 @@ const specs = [
     "Linear or flat at fixed resource quantities and hold loss rate.",
   ]),
 ];
+function matched(p) {
+  const metric = "Unit · MMK/kg",
+    ref = calculate(p)[3][metric];
+  return `<details><summary>Equal changes · 10% higher input</summary><p>Change one nonzero input at a time. Each result is the percentage change in cost per saleable kilogram from the selected scenario. These effects apply only to this recipe and these prices.</p>${[
+    "ratio",
+    "mass",
+    "eff",
+    "price",
+    "water",
+    "cotton",
+    "dyePrice",
+  ]
+    .map((k) => {
+      let effect = "Outside model bounds";
+      if (!p[k]) effect = "Zero starting input";
+      else if (!ref) effect = "Undefined at zero cost";
+      else {
+        try {
+          effect =
+            fmt(
+              change(ref, calculate({ ...p, [k]: p[k] * 1.1 })[3][metric])
+                .percent,
+            ) + "%";
+        } catch {
+          /* skip physically inconsistent perturbations */
+        }
+      }
+      return `<div>${fields[k][0]} · <b>${effect}</b></div>`;
+    })
+    .join("")}</details>`;
+}
 export function charts(p, focus = null) {
   const dye = calculate(p)[2];
   function get(changes, i, key) {
@@ -135,5 +178,5 @@ export function charts(p, focus = null) {
     ratios.map((ratio) => get({ target, ratio }, 1, "Input · kWh")),
   );
   let max = Math.max(...matrix.flat()) || 1;
-  return `<h2>Sensitivity analysis</h2><p>One input varies per plot. Blank points violate input constraints. Edit the selected scenario to recalculate.</p><div class="two plots">${plots}</div><h2>Bath heating input · kWh</h2><p>Rows vary target °C, columns vary L/kg. Heating the full bath couples temperature rise to volume. A fixed heated volume removes this dependence.</p><div class="scroll" tabindex="0" role="region" aria-label="Heating matrix"><table><tr><th>°C ↓</th>${ratios.map((x) => "<th>" + fmt(x) + "</th>").join("")}</tr>${matrix.map((row, i) => "<tr><th>" + fmt(temps[i]) + "</th>" + row.map((x) => `<td style="background:rgba(255,199,44,${(x / max) * 0.55})">${fmt(x)}</td>`).join("") + "</tr>").join("")}</table></div>`;
+  return `<h2>Sensitivity Analysis</h2><p>Which operating variables influence the results most?</p><p>Compare like changes at the current settings. Plot ranges differ, so slopes alone cannot rank inputs.</p><p>One input varies per plot. Blank points violate input constraints. Edit the selected scenario to recalculate.</p>${matched(p)}<div class="two plots">${plots}</div><h2>Bath heating input · kWh</h2><p>Rows vary target °C, columns vary L/kg. Heating the full bath couples temperature rise to volume. A fixed heated volume removes this dependence.</p><div class="scroll" tabindex="0" role="region" aria-label="Heating matrix"><table><tr><th>°C ↓</th>${ratios.map((x) => "<th>" + fmt(x) + "</th>").join("")}</tr>${matrix.map((row, i) => "<tr><th>" + fmt(temps[i]) + "</th>" + row.map((x) => `<td style="background:rgba(255,199,44,${(x / max) * 0.55})">${fmt(x)}</td>`).join("") + "</tr>").join("")}</table></div>`;
 }

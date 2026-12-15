@@ -1,3 +1,4 @@
+import { overview } from "./overview";
 import {
   question,
   who,
@@ -55,11 +56,6 @@ export const opening = `<section class="front wrap"><div><div class="kicker">Cot
 <h2>What the calculations show</h2>${headline()}<p>At 1 kg dry cotton, B keeps the dye concentration constant. C keeps the dye mass constant. Neither recipe has passed a quality trial. ${link("findings", "Review the evidence")}</p></div>`;
 const terms = `<p>Grams per litre (g/L) fix dye concentration. Percentage on weight of fibre (% OWF) fixes dye mass relative to dry cotton. Equal dye mass cannot establish equal shade.</p>`;
 const method = `<div class="sequence">Industrial context → Engineering question → Mathematical model → Computational comparison → Sensitivity analysis → Proposed validation</div>`;
-const overview = `<div class="duet"><div><h2>01 · The problem</h2>Myanmar’s traditional cotton producers must balance scarce resources, production costs and consistent colour. Cotton Nexus studies the water and energy needed to heat a single dye bath for conventional Inle cotton.<h2>02 · The research question</h2>${question}</div>${illustration}</div>
-<h2>03 · The method</h2>${method}<h2>04 · The findings</h2>${headline()}<p>For 1 kg of cotton, reducing the bath from 15 to 10 litres cuts the heating load. B holds concentration at 2 g/L, so less dye enters the bath. C restores the original 30 g charge. Cotton and labour costs dominate both illustrative budgets.</p>
-<h2>05 · The limitation</h2>Equivalent textile quality has yet to be established experimentally. Prices are hypothetical.
-<h2>06 · The researcher</h2>${link("about", who)}<br>${role}
-<h2>07 · The next step</h2>Run replicated dye trials and seek collaboration with textile producers to compare metered inputs, shade, fastness and saleable yield.${actions}${link("findings", "Explore Research Findings")} · ${link("about", "Meet the Researcher")}`;
 const about = `<div class="profile"><img width="126" height="115" src="${new URL("./brand/emblem.webp", import.meta.url).href}" alt=""><div><h2>${who}</h2>${role}</div></div><div class="duet"><div><h2>Why I started Cotton Nexus</h2>I started Cotton Nexus to investigate how chemical engineering could contribute to the future of traditional textile manufacturing in Myanmar. My initial interest in Inle cotton developed into questions about water consumption, thermal energy, chemical dosage and the economic constraints faced by small-scale producers.</div><div><h2>What I have investigated</h2>Through this project, I am learning how to translate industrial questions into mathematical models, evaluate their limitations and identify what needs to be tested experimentally. I compared two ways of dosing a smaller bath to see which savings depend on changing the recipe.</div></div>${method}
 <h2>My contributions</h2>${table(
   ["Area", "My direction and the work involved"],
@@ -179,6 +175,7 @@ function guided(root) {
   draw();
 }
 export function research(root, route) {
+  if (route === "overview") return overview(root, illustration);
   if (route === "simulation/guided") guided(root);
   if (route === "evidence") register(root);
   if (route === "trade-offs") {
@@ -189,10 +186,7 @@ export function research(root, route) {
     tanks(root.querySelector("#experiment"));
     temperature(root.querySelector("#temperature"));
   }
-  root.insertAdjacentHTML(
-    "beforeend",
-    { overview, about, findings }[route] || "",
-  );
+  root.insertAdjacentHTML("beforeend", { about, findings }[route] || "");
 }
 export function films(root) {
   root.insertAdjacentHTML(

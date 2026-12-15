@@ -1,3 +1,5 @@
+import { paired, streamView } from "./investigate";
+import { processView } from "./process";
 import { comparison } from "./figures";
 import { example, num } from "./study";
 import { entry } from "./register";
@@ -42,9 +44,9 @@ export function lab(root, focus, analysis, model = -1) {
   let side = analysis ? "B" : "A";
   if (model >= 0) {
     const [, question, principle, needs] = subjects[model];
-    root.innerHTML += `<section class="question"><div><h2>${question}</h2><p>${principle}</p><small>Literature-Supported · <a href="${import.meta.env.BASE_URL}references/">Sources and notation [1–3]</a></small></div><div>${equations[model]}<details><summary>Variables, assumptions and limits</summary>${docs[model][1]}</details><p><a href="${import.meta.env.BASE_URL}validation/">Future measurements →</a> ${needs}</p></div></section>`;
+    root.innerHTML += `<section class="question"><div><h2>${question}</h2><p>${principle}</p><small>Literature-Supported · <a href="${import.meta.env.BASE_URL}references/">Sources and notation [1–3]</a></small></div><div><details><summary>See the equations</summary>${equations[model]}</details><details><summary>Variables, assumptions and limits</summary>${docs[model][1]}</details><p><a href="${import.meta.env.BASE_URL}validation/">Future measurements →</a> ${needs}</p></div></section>`;
   }
-  root.innerHTML += `<p>${status} MMK = Myanmar kyat. OWF = on weight of fibre. LHV = lower heating value.</p><div class="anchors"><a href="#inputs">Inputs</a><a href="#summary">Results</a><a href="#comparison">Comparison</a><a href="#plots">Sensitivity</a><a href="#intervals">Uncertainty</a><a href="#bounds">Assumptions</a><a href="#exports">Export</a></div><div id="exports" class="tools"><select aria-label="Edit scenario" id="side"><option value="A">A · Reference</option><option value="B">B · Alternative</option><option value="C">C · Alternative</option></select><button id="save">Save all</button><button id="csv">Export CSV</button><button id="report">Download report</button><label>Copy into <select id="destination" aria-label="Duplicate into"><option>A</option><option>B</option><option selected>C</option></select></label><button id="duplicate">Duplicate</button><button id="undo">Undo</button><button id="reset">Reset to Published Example</button><span id="saved" role="status">Valid edits save locally</span></div><details><summary>Currency conversion · optional</summary>All inputs and exports remain in MMK. Enter a hypothetical exchange rate for the cost comparison below.<div class="inputs"><label>Display currency<select id="currency"><option>MMK</option><option>USD</option><option>THB</option></select></label><label>MMK per foreign unit<input id="rate" type="number" min="0.0001" step="any"></label></div></details><p role="status" id="message"></p><div id="summary" aria-live="polite"></div><div class="lab"><aside id="inputs" aria-label="Scenario inputs"></aside><div id="output"></div></div><section id="bounds"><h2>Model boundaries</h2><div class="sequence">Water heating ✓ → Optional fabric and vessel heat → Optional holding loss → Heater efficiency</div><p>Only the heated baths enter the heat balance. Use holding loss for heat escaping during the hold, separate from conversion inefficiency. Evaporation affects the water balance only. Latent heat, drying and agitation energy are excluded. Labour uses entered hours. Zero prices exclude charges. All recipes require quality trials.</p><a href="${import.meta.env.BASE_URL}evidence/">Parameter and Evidence Register →</a></section><section id="intervals"></section><div id="plots"></div>`;
+  root.innerHTML += `<p>${status} MMK = Myanmar kyat. <abbr title="Dye mass as a percentage of dry textile mass">OWF</abbr> = on weight of fibre. <abbr title="Heat from burning a kilogram of fuel without recovering water condensation heat">LHV</abbr> = lower heating value. Biomass LHV depends on species and moisture. Efficiency is assumed until measured.</p><div class="anchors"><a href="#inputs">Inputs</a><a href="#summary">Results</a><a href="#comparison">Comparison</a><a href="#plots">Sensitivity</a><a href="#intervals">Uncertainty</a><a href="#bounds">Assumptions</a><a href="#exports">Export</a></div><div id="exports" class="tools"><select aria-label="Edit scenario" id="side"><option value="A">A · Reference</option><option value="B">B · Alternative</option><option value="C">C · Alternative</option></select><button id="save">Save all</button><button id="csv">Export CSV</button><button id="report">Download report</button><label>Copy into <select id="destination" aria-label="Duplicate into"><option>A</option><option>B</option><option selected>C</option></select></label><button id="duplicate">Duplicate</button><button id="undo">Undo</button><button id="reset">Reset to Published Example</button><span id="saved" role="status">Valid edits save locally</span></div><details><summary>Currency conversion · optional</summary>All inputs and exports remain in MMK. Enter a hypothetical exchange rate for the cost comparison below.<div class="inputs"><label>Display currency<select id="currency"><option>MMK</option><option>USD</option><option>THB</option></select></label><label>MMK per foreign unit<input id="rate" type="number" min="0.0001" step="any"></label></div></details><p role="status" id="message"></p><div id="summary" aria-live="polite"></div>${model < 0 ? '<div id="plant"></div>' : ""}<div class="lab"><aside id="inputs" aria-label="Scenario inputs"></aside><div><div id="live-bath"></div><div id="output"></div></div></div><section id="bounds"><h2>Model boundaries</h2><div class="sequence">Water heating ✓ → Optional fabric and vessel heat → Optional holding loss → Heater efficiency</div><p>Only the heated baths enter the heat balance. Use holding loss for heat escaping during the hold, separate from conversion inefficiency. Evaporation affects the water balance only. Latent heat, drying and agitation energy are excluded. Labour uses entered hours. Zero prices exclude charges. All recipes require quality trials.</p><a href="${import.meta.env.BASE_URL}evidence/">Parameter and Evidence Register →</a></section><section id="intervals"></section><div id="plots"></div>`;
   const el = (id) => document.getElementById(id);
   const aside = root.querySelector("aside");
   function editor() {
@@ -83,6 +85,8 @@ export function lab(root, focus, analysis, model = -1) {
         b = calculate(pair.B),
         c = calculate(pair.C);
       commit();
+      streamView(el("live-bath"), p, results);
+      if (model < 0) processView(el("plant"), false, p, side);
       el("message").textContent = [
         p.wash && !p.rinse
           ? "Rinsing time is scheduled without rinse water."
@@ -122,7 +126,12 @@ export function lab(root, focus, analysis, model = -1) {
         (node) => node.open,
       );
       out.innerHTML =
-        (model >= 0 ? diagram(p, model) : "") +
+        (model >= 0
+          ? diagram(p, model)
+          : diagram(p, 0) +
+            '<details class="pair"><summary>Compare vessels · A and B</summary>' +
+            paired(pair.A, pair.B) +
+            "</details>") +
         `<div class="panel balances"><h2 class="section-title">Material & energy balance</h2>
 ${balance("Water · L", results[0]["Freshwater · L"], "Fresh", results[0]["Return · L"], "Treated return")}
 ${balance("Energy · kWh", results[1]["Useful · kJ"] / 3600, "Useful", results[1]["Input · kWh"] * (1 - p.eff / 100), "Conversion loss")}
@@ -175,7 +184,11 @@ ${
 <p><a href="${import.meta.env.BASE_URL}analysis/">Sensitivity analysis</a> · Valid changes save automatically. Check treatment suitability before reuse and adjust energy price when changing source.</p>`;
       out
         .querySelectorAll("details")
-        .forEach((node, i) => (node.open = !!openSections[i]));
+        .forEach(
+          (node, i) =>
+            (node.open =
+              openSections[i] ?? (analysis && node.classList.contains("pair"))),
+        );
       el("plots").innerHTML =
         analysis || model < 0
           ? charts(p)
@@ -196,6 +209,8 @@ ${
       for (let id of ["save", "report", "csv", "side", "duplicate"])
         el(id).disabled = false;
     } catch (e) {
+      if (model < 0) el("plant").replaceChildren();
+      el("live-bath").replaceChildren();
       out.innerHTML = "";
       el("intervals").innerHTML = "";
       el("saved").textContent = "Invalid edit · unsaved";

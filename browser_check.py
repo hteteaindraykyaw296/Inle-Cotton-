@@ -37,6 +37,26 @@ with sync_playwright() as w:
             if href.startswith('/') and not href.startswith((prefix+'/assets/', prefix+'/documentary/', prefix+'/Cotton-Nexus-Research-Brief.pdf')):
                 assert urlparse(href).path in links, href
     assert len(titles) == 22
+    for alias in ('water','thermal','chemicals','cost'):
+        visit('/'+alias)
+        page.reload()
+        page.wait_for_selector('.schematic')
+    visit('/findings')
+    initial=page.evaluate('localStorage.cotton2')
+    for button in page.locator('.choices button').all():
+        button.click()
+        assert page.locator('.trial .delta').count()==10
+        slider=page.locator('.trial input').first
+        previous=page.inner_text('.trial .result')
+        slider.press('ArrowRight')
+        assert previous!=page.inner_text('.trial .result')
+        page.locator('.trial button').click()
+        assert previous==page.inner_text('.trial .result')
+    page.get_by_role('button',name='Dosing basis',exact=True).click()
+    assert '30 → 30' in page.locator('.delta').nth(5).inner_text()
+    page.locator('.trial select').select_option(index=1)
+    assert '30 → 20' in page.locator('.delta').nth(5).inner_text()
+    assert initial==page.evaluate('localStorage.cotton2')
     for width in [320,375,390,768,1024,1366,1440,1920]:
         page.set_viewport_size({'width':width,'height':850})
         visit('/')
@@ -62,7 +82,7 @@ with sync_playwright() as w:
             assert button.get_attribute('aria-pressed')=='true'
             assert page.locator('#unit a').get_attribute('href') in links
     print('Routes, menu groups, context links, slider and process units passed')
-    for route, field, val, count in [('water','ratio','18',2),('energy','initial','20',2),('dye','dose','5',3),('economics','cotton','1550',5)]:
+    for route, field, val, count in [('water','ratio','18',4),('energy','initial','20',2),('dye','dose','5',3),('economics','cotton','1550',5)]:
         visit('/simulation/'+route)
         assert page.locator('.plots svg').count()==count
         old = page.inner_text('.schematic')
@@ -73,9 +93,14 @@ with sync_playwright() as w:
         page.locator('.editPlot').first.click()
         assert page.evaluate('document.activeElement.tagName')=='INPUT'
     visit('/simulation')
+    level=page.locator('#live-bath [data-level]').get_attribute('style')
     page.fill('[name=mass]','0')
     assert page.is_disabled('#save')
     page.fill('[name=mass]','2')
+    assert level!=page.locator('#live-bath [data-level]').get_attribute('style')
+    assert '2 kg' in page.locator('#plant .flow button').first.inner_text()
+    page.locator('#plant .flow button').nth(2).click()
+    assert page.locator('#plant #unit a').get_attribute('href').endswith('/simulation/energy/')
     assert page.is_disabled('[name=evap]')
     page.select_option('[name=boundary]','Specified')
     page.fill('[name=evap]','1')
@@ -100,7 +125,7 @@ with sync_playwright() as w:
         if k=='csv':
             assert all(len(row)==4 for row in csv.reader(data.splitlines()))
     visit('/analysis')
-    assert page.locator('.plots svg').count()==12
+    assert page.locator('.plots svg').count()==14
     assert page.locator('#plots td').count()==36
     old=page.inner_text('#plots')
     page.fill('[name=ratio]','12')
@@ -158,6 +183,30 @@ with sync_playwright() as w:
     assert Path(saved.value.path()).read_bytes().startswith(b'%PDF-')
     visit('/overview')
     assert page.locator('main img').first.evaluate('img=>img.naturalWidth>0')
+    assert page.locator('.tour section').count() == 6
+    for width in (320, 768, 1440):
+        page.set_viewport_size({'width':width, 'height':850})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    for index in range(6):
+        page.locator('.index-links a').nth(index).click()
+        assert page.url.endswith('#chapter-' + str(index + 1))
+        page.locator('.turn a:last-child').nth(index).click()
+        assert page.url.endswith('#chapter-' + str((index + 1) % 6 + 1))
+    page.locator('#operations button').nth(2).click()
+    assert '/simulation/energy/' in page.locator('#unit a').get_attribute('href')
+    page.locator('.tour summary').nth(1).click()
+    assert page.locator('.tour .katex').first.is_visible()
+    saved_scenarios = page.evaluate('JSON.stringify(localStorage)')
+    page.locator('#sample-bath input').fill('12')
+    assert '12 L/kg' in page.locator('#sample-bath output').inner_text()
+    page.locator('#sample-bath select').select_option(index=1)
+    assert 'Fixed OWF' in page.locator('#sample-bath').inner_text()
+    assert saved_scenarios == page.evaluate('JSON.stringify(localStorage)')
+    page.get_by_text('Market analysis →', exact=True).click()
+    page.wait_for_selector('#market')
+    page.locator('header').get_by_text('Back to Overview', exact=True).click()
+    page.wait_for_selector('.tour')
+    print('Overview navigation, process links, equations and isolated demo passed')
     print('Independent C, duplication, undo, reset, autosave, guided isolation, trade-offs, evidence and PDF passed')
     assert not errors, errors
     print('Model inputs, live diagrams, graphs, storage, comparison and exports passed')

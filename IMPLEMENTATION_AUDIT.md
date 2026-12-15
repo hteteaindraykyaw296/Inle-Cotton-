@@ -1,3 +1,50 @@
+# Cotton Nexus implementation coverage
+
+This review supersedes the historical audit below. Tests used the production build under /Inle-Cotton-/. “Tested” covers specified software checks only. It does not establish measured performance, publication or external endorsement.
+
+| Requirement | Status | Evidence and boundaries |
+|---|---|---|
+| Identity, typography, scientific notation | Implemented and tested | Existing artwork, fonts, palette and motto retained. Browser checked header image and KaTeX disclosure. |
+| Six independent chapters, timing, PDF, onward and return links | Implemented and tested | All six selectors and next controls, 29 distinct local destinations including fragments and PDF. One minute is a reading estimate. |
+| Motivation, mission, heritage and scope | Implemented and tested | Home, motivation, case study, about and evidence pages load. Conventional cotton only. No lotus, blends, partnerships, measured benefits or implementation claims. |
+| Formal headings, question subtitles, terms and disclosure | Implemented but incomplete | Questions, expandable methods, terminology and native abbreviation hints. Touch-specific tooltips and reader comprehension need user testing. |
+| Navigation, grouped menus, contextual links, deep links | Implemented and tested | 22 pages and four aliases opened directly and refreshed. Header menu tests at 320, 375, 390, 768, 1024, 1366, 1440 and 1920 px. |
+| Unified simulator and process units | Implemented and tested | Seven selectable operations, current scenario, yarn, bath, heating, dosing, rinse, drying, inspection, cost and yield. Tested changing mass, stream level and heating link. Flow is conceptual. Weaving is separate. |
+| Water, heat, fuels, dye, auxiliary, time, yield and cost controls | Implemented and tested | Shared input definitions, balance tests, invalid entries, holds, vessel and fabric heat, LHV, MMK, cyclic capacity, saved scenarios and exports. Fuel properties are user-defined. |
+| Optional guided sequence and free editing | Implemented but incomplete | Guided demonstration and standalone editable lab tested. The guided narrative uses a fixed batch and does not reproduce each requested step as a separate editable screen. |
+| Seven editable trials, reset, limitations and model links | Implemented and tested | Browser changed and reset each alternative independently of storage. Fixed concentration and OWF outcomes compared. Combined trial varies two factors. |
+| Addressable investigations and findings | Implemented and tested | Water, temperature, efficiency, concentration, OWF and cost sections include variable roles, equations, model controls, references and trial needs. Findings are illustrative. |
+| Scenario comparison and sensitivity | Implemented and tested | A/B/C, paired bath levels, changed and held inputs, absolute and relative differences, 14 responsive plots, 36 heatmap cells, matched 10% unit cost comparisons. Zero references have undefined relative changes. |
+| Trade-offs and validation | Implemented and tested | Water, temperature, dosage, fuel, cost and quality questions. No numerical quality predictor. |
+| Market analysis | Implemented but incomplete | Case-study market anchor, proposed supply chain, economics links and evidence needed. Local transactions, fibre identity and processing sequence unverified. |
+| Industrial and market photography | Missing | No verified assets for raw cotton, yarn, intermediate processing, unfinished fabric, rolls, shops or finished goods. No photo loading or displayed credits could be tested. See public/documentary/manifest.json for candidates only. |
+| Documentary observations | Deferred pending scientific evidence | Three supplied YouTube URLs retained in references. Metadata, permission, observed processes and timestamps not verified. No invented observations. |
+| Evidence register, numerical methods and technical sources | Implemented but incomplete | Parameter filtering, CSV export and references tested. Claim-by-claim literature and local verification remain open. |
+| Sustainability pathways | Implemented but incomplete | SDGs 9 and 12 link to investigations and a proposed validation sequence. Official graphics missing. No inferred socioeconomic outcomes. |
+| Curriculum and development | Implemented but incomplete | Competency mapping and research progression provided. Official curriculum, course names and access unconfirmed. |
+| Two-page brief | Implemented and tested | Existing logo, identity, question, integrated calculations, limitations, validation, study interest, site, overview and reference links. PDF page count and download checked. |
+| Accessibility and performance | Implemented but incomplete | No page overflow observed at 375, 390, 768 or 1440 px. Keyboard controls, reduced motion CSS and local assets. No formal WCAG, assistive technology or network performance audit. |
+| Textile quality, workshop adoption and impact | Deferred pending scientific evidence | Requires replicated matched-lot trials, metered energy and water, price records, accepted yield and producer consultation. |
+| Nonfunctional features | None identified in tested local flows | Remote publication is a separate check. External requests to Wikimedia, YouTube, UN and Thammasat returned HTTP 403 in this environment. |
+
+## Route inventory
+
+All paths are relative to /Inle-Cotton-/ and accept trailing slashes.
+
+- Home /, overview, motivation, case-study (#market), about
+- material-science, process-engineering, simulation, simulation/guided
+- simulation/water (#water), simulation/energy (#temperature, #fuel), simulation/dye (#concentration, #owf), simulation/economics (#cost)
+- findings, analysis, trade-offs, economics, validation, roadmap, impact, evidence, references
+- Legacy paths water, thermal, chemicals and cost remain functional.
+
+## Verification
+
+npm test passed 15 cases. npm run lint, npm run build and browser_check.py passed. For 1 kg cotton at 15 L/kg and water density 1 kg/L, the 25 to 55 °C rise needs 15 × 4.186 × 30 = 1883.7 kJ. At 70% efficiency the input is 1883.7 / 2520 = 0.7475 kWh. At 2 g/L the charge is 30 g, equivalent to 3% OWF. One full bath, no vessel or fabric heat, holding losses, rinsing or drying energy.
+
+---
+
+## Historical audit before this upgrade
+
 # Cotton Nexus implementation audit
 
 ## Baseline before changes

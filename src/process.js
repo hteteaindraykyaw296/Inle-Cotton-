@@ -77,8 +77,15 @@ const steps = [
     "Measured defects",
   ],
 ];
-export function processView(root, compact = false) {
-  const input = load().A;
+export function processView(
+  root,
+  compact = false,
+  input = load().A,
+  side = "A",
+) {
+  const selected = [...root.querySelectorAll(".flow button")].findIndex(
+    (b) => b.getAttribute("aria-pressed") === "true",
+  );
   const [water, thermal, dye, product] = calculate(input);
   const observations = [
     ["What dry mass sets the recipe?", fmt(input.mass) + " kg dry cotton yarn"],
@@ -113,13 +120,13 @@ export function processView(root, compact = false) {
       fmt(product["Saleable · kg"]) + " kg at assumed yield",
     ],
   ];
-  root.innerHTML +=
-    `<h2>Conceptual Process Flow — Traditional Cotton Wet Processing</h2><p>Scenario A · Dry cotton yarn → Preparation → Dyeing bath → Rinsing → Drying → Finished cotton. Process sequence pending local verification.</p>` +
+  root.innerHTML =
+    `<h2>Conceptual Process Flow — Traditional Cotton Wet Processing</h2><p>Scenario ${side} · Dry cotton yarn → Preparation → Dyeing bath → Rinsing → Drying → Finished cotton. Process sequence pending local verification.</p>` +
     '<p>Conceptual process model · Select a unit to inspect its streams. S = material, E = energy. Arrows show direction. Local sequence unverified.</p><div class="flow">' +
     steps
       .map(
         ([name], i) =>
-          `<button><svg viewBox="0 0 60 50" fill="none" stroke="currentColor" stroke-width="2"><rect x="11" y="8" width="38" height="34" rx="8"/><path d="${["M15 17h30M15 25h30M15 33h30", "M30 0v32m-10 -4l20 6M11 19h38", "M0 25h18l4 -9 6 18 6 -18 6 9h20", "M11 19h38M20 29q10 12 20 0", "M30 0v14l-10 5h20l-10 -5M20 23v10m10 -10v10m10 -10v10", "M20 35q-8 -8 0 -17m10 17q-8 -8 0 -17m10 17q-8 -8 0 -17", "M20 24l8 8 12 -15"][i]}"/></svg>U0${i + 1} →<br>${name}<span>${["S1 Cotton ↓", "S3 water + S4 dye + S5 auxiliaries ↓", "E1 heat ↓ E2 loss ↑", "S9 spent liquor ↑", "S11 rinse ↓ S13 drain ↑", "S15 vapour ↑", "S16 product →"][i]}</span></button>`,
+          `<button><svg viewBox="0 0 60 50" fill="none" stroke="currentColor" stroke-width="2"><rect x="11" y="8" width="38" height="34" rx="8"/><path d="${["M15 17h30M15 25h30M15 33h30", "M30 0v32m-10 -4l20 6M11 19h38", "M0 25h18l4 -9 6 18 6 -18 6 9h20", "M11 19h38M20 29q10 12 20 0", "M30 0v14l-10 5h20l-10 -5M20 23v10m10 -10v10m10 -10v10", "M20 35q-8 -8 0 -17m10 17q-8 -8 0 -17m10 17q-8 -8 0 -17", "M20 24l8 8 12 -15"][i]}"/></svg>U0${i + 1} →<br>${name}<span>${[fmt(input.mass) + " kg", fmt(water["Bath · L"]) + " L", fmt(thermal["Input · kWh"]) + " kWh", fmt(dye["Batch dye · g"]) + " g dye", fmt(input.rinse) + " L", fmt(input.dry) + " min", fmt(product["Saleable · kg"]) + " kg"][i]}</span><span>${["S1 Cotton ↓", "S3 water + S4 dye + S5 auxiliaries ↓", "E1 heat ↓ E2 loss ↑", "S9 spent liquor ↑", "S11 rinse ↓ S13 drain ↑", "S15 vapour ↑", "S16 product →"][i]}</span></button>`,
       )
       .join("") +
     '</div><svg class="reuse" viewBox="0 0 420 40" role="img" aria-label="Proposed return from drains through treatment to bath"><path d="M366 1v25H65V1m-6 7 6-7 6 7" fill="none" stroke="#246a68" stroke-width="2" stroke-dasharray="6 3"/></svg><small>Dashed loop · S9 + S13 → proposed treatment → return to preparation. Suitability and recovery unknown.</small><h2>Selected process unit</h2><div id="unit" aria-live="polite"></div>';
@@ -155,5 +162,5 @@ export function processView(root, compact = false) {
               ));
       }),
   );
-  buttons[0].click();
+  buttons[Math.max(0, selected)].click();
 }

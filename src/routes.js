@@ -1,23 +1,23 @@
 import { paths, subjects } from "./diagrams.js";
 export const names = {
   "": "Home",
-  motivation: "Why Cotton Nexus Exists",
+  motivation: "Research Motivation",
   "case-study": "Myanmar Textile Industry and Inle Case Study",
   "material-science": "Material Chemistry",
   "process-engineering": "Interactive Process Engineering",
   overview: "60-Second Overview",
   "simulation/guided": "Guided Demonstration",
-  simulation: "Advanced Laboratory",
+  simulation: "Computational Laboratory",
   "trade-offs": "Engineering Trade-Offs",
   findings: "Research Findings",
   evidence: "Parameter and Evidence Register",
   about: "About the Researcher",
   ...Object.fromEntries(paths.map((v, i) => [v, subjects[i][0]])),
   analysis: "Scenario Comparison and Sensitivity Analysis",
-  economics: "Engineering Management",
+  economics: "Engineering Economics",
   validation: "Experimental Framework",
-  roadmap: "Research Development and Thammasat",
-  impact: "Sustainability and Social Impact",
+  roadmap: "Research and Development Roadmap",
+  impact: "Sustainability and SDGs",
   references: "References and Technical Documentation",
 };
 export const aliases = {

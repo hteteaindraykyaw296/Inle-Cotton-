@@ -121,3 +121,16 @@ test("Malformed numbers and impossible water balances", () => {
     assert.throws(() => run({ ratio }));
   assert.throws(() => run({ boundary: "Specified", retained: 12, reuse: 50 }));
 });
+test("fixed heat halves fuel when efficiency doubles", () => {
+  const fuel = (eff) => run({ eff, source: "Custom fuel", lhv: 20 })[1];
+  near(fuel(40)["Fuel · kg"], 1883.7 / 8000);
+  near(fuel(80)["Fuel · kg"], fuel(40)["Fuel · kg"] / 2);
+  near(fuel(80)["Sensible · kJ"], fuel(40)["Sensible · kJ"]);
+});
+test("fuel price increase passes through in proportion to fuel mass", () => {
+  const batch = (price) => run({ price, source: "Custom fuel", yieldPct: 80 });
+  near(
+    batch(200)[3]["Unit · MMK/kg"] - batch(100)[3]["Unit · MMK/kg"],
+    (100 * batch(100)[1]["Fuel · kg"]) / 0.8,
+  );
+});
